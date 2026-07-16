@@ -1,0 +1,26 @@
+[
+    {
+        "code":137,
+        "title":"OOMKilled",
+        "signal":"SIGKILL",
+        "keywords":[
+            "oom",
+            "memory",
+            "killed"
+        ],
+        "cause":"Out Of Memory",
+        "solution":"Increase memory"
+    },
+    {
+        "code":5000,
+        "title":"Input Output Error",
+        "keywords":[
+            "input/output",
+            "containerd",
+            "blob",
+            "docker.raw"
+        ],
+        "cause":"Disk Full or Corrupted Content Store",
+        "solution":"Factory Reset Docker Desktop"
+    }
+]
