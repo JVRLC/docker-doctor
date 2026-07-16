@@ -1,4 +1,4 @@
-from doctor.database import load
+from doctor.database import get_database
 
 def test_load():
-    assert len(load()) > 0
+    assert len(get_database()) > 0
