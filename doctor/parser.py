@@ -1,23 +1,17 @@
-signals = {
-    130: "SIGINT",
-    134: "SIGABRT",
-    137: "SIGKILL",
-    139: "SIGSEGV",
-    143: "SIGTERM",
-}
-
-def parse_exit(code):
+def decode_exit_code(code):
 
     if code < 128:
         return {
-            "exit_code": code,
+            "code": code,
             "signal": None
         }
 
-    sig = code - 128
+    signal_number = code - 128
 
     return {
-        "exit_code": code,
-        "signal_number": sig,
-        "signal": signals.get(code, "Unknown")
+        "code": code,
+        "signal": signal_number
     }
+
+
+

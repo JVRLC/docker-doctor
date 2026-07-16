@@ -1,26 +1,66 @@
 [
-    {
-        "code":137,
-        "title":"OOMKilled",
-        "signal":"SIGKILL",
-        "keywords":[
-            "oom",
-            "memory",
-            "killed"
-        ],
-        "cause":"Out Of Memory",
-        "solution":"Increase memory"
-    },
-    {
-        "code":5000,
-        "title":"Input Output Error",
-        "keywords":[
-            "input/output",
-            "containerd",
-            "blob",
-            "docker.raw"
-        ],
-        "cause":"Disk Full or Corrupted Content Store",
-        "solution":"Factory Reset Docker Desktop"
-    }
+  {
+    "code": 0,
+    "name": "SUCCESS",
+    "signal": null,
+    "title": "Execution successful",
+    "cause": "No error",
+    "diagnostic": [],
+    "solution": [
+      "No action required"
+    ]
+  },
+  {
+    "code": 137,
+    "name": "SIGKILL",
+    "signal": 9,
+    "title": "Process killed",
+    "cause": [
+      "OOM Killer",
+      "Memory limit exceeded",
+      "Container killed by kernel"
+    ],
+    "diagnostic": [
+      "docker stats",
+      "docker inspect <container>"
+    ],
+    "solution": [
+      "Increase container memory",
+      "Reduce application memory usage"
+    ]
+  },
+  {
+    "code": 139,
+    "name": "SIGSEGV",
+    "signal": 11,
+    "title": "Segmentation fault",
+    "cause": [
+      "Invalid memory access",
+      "Native library crash"
+    ],
+    "diagnostic": [
+      "Check container logs",
+      "Analyze core dump"
+    ],
+    "solution": [
+      "Fix application crash",
+      "Check native dependencies"
+    ]
+  },
+  {
+    "code": 143,
+    "name": "SIGTERM",
+    "signal": 15,
+    "title": "Graceful termination",
+    "cause": [
+      "docker stop",
+      "Kubernetes shutdown"
+    ],
+    "diagnostic": [
+      "docker events"
+    ],
+    "solution": [
+      "Check shutdown lifecycle"
+    ]
+  }
 ]

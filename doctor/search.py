@@ -1,10 +1,12 @@
-from doctor.database import load
+from doctor.database import load_errors
 
-def search(query):
-    data = load()
-    query = query.lower()
 
-    return [
-        item for item in data
-        if query in str(item).lower()
-    ]
+def find_error(code):
+
+    errors = load_errors()
+
+    for error in errors:
+        if error["code"] == code:
+            return error
+
+    return None
