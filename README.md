@@ -1,89 +1,79 @@
 # Docker Doctor
 
-> Diagnose Docker like a pro.
+> Turn Docker errors and container failures into actionable diagnostics.
 
-Docker Doctor analyzes Docker errors and helps you find the probable cause fast.
-It ships as a CLI, a REST API, and a small web interface, all backed by the same
-JSON knowledge base.
+Docker Doctor analyzes errors, logs, and runtime conditions to identify probable causes faster through a CLI, REST API, and web interface.
 
-## Install
+## Business problem
+
+Container incidents often begin with a terse exit code or hundreds of log lines. Troubleshooting requires correlating signals, resources, container state, daemon availability, disk capacity, and known patterns. Docker Doctor brings those checks into one workflow.
+
+## What it delivers
+
+- Exit-code and signal explanations
+- Log analysis, fuzzy search, probable causes, and confidence scores
+- Docker daemon, container-state, and filesystem checks
+- Aggregated diagnostic reports
+- CLI, REST API, and web interfaces
+
+## Quick demo
+
+Requires Python 3.12+.
 
 ```bash
+git clone https://github.com/JVRLC/docker-doctor.git
 cd docker-doctor
-pip install -e ".[dev]"
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python cli.py explain 137
+python cli.py search oom
+python cli.py analyze error.log
+docker logs my-container 2>&1 | python cli.py analyze
+python cli.py doctor
+python cli.py report
 ```
 
-Requires Python 3.12+. The Docker SDK is optional at runtime: `explain`, `search`,
-and `analyze` work without a running daemon; `doctor`, `inspect`, and `report`
-degrade gracefully when Docker is unreachable.
-
-## CLI
-
-```bash
-docker-doctor explain 137            # explain an exit code or signal
-docker-doctor search oom             # search the knowledge base
-docker-doctor analyze error.log      # analyze a log file
-docker-doctor analyze                # analyze a log pasted on stdin
-docker-doctor doctor                 # check the local Docker environment
-docker-doctor inspect <container>    # diagnose a container's state
-docker-doctor report                 # full report with recommendations
-docker-doctor version
-```
-
-During development, run the CLI directly with `python cli.py <command>`.
-
-## API
+## REST API and web demo
 
 ```bash
 uvicorn app:app --reload
 ```
 
-| Method | Route            | Purpose                          |
-|--------|------------------|----------------------------------|
-| GET    | `/errors`        | list entries (optional `?category=`) |
-| GET    | `/errors/{code}` | one entry by code or signal      |
-| GET    | `/search?q=`     | fuzzy search                     |
-| POST   | `/analyze`       | analyze a log (`{"log": "..."}`) |
-| GET    | `/doctor`        | environment checks               |
-| GET    | `/report`        | report with recommendations      |
-| GET    | `/`              | web interface                    |
+Open `http://localhost:8000/`, or call the API:
 
-## Web
+```bash
+curl -X POST http://localhost:8000/analyze \
+  -H "Content-Type: application/json" \
+  -d '{"log":"container exited with code 137"}'
+```
 
-Start the API, then open `http://localhost:8000/`. The page offers instant
-search and log analysis with a confidence readout per diagnosis.
+Endpoints include `/errors`, `/errors/{code}`, `/search`, `/analyze`, `/doctor`, and `/report`.
 
-## Knowledge base
+## Architecture
 
-Each error lives in a JSON file under `data/`, grouped by domain (exit codes,
-signals, build, registry, filesystem, containerd, compose). Adding a new error
-is a matter of appending one object; the `patterns` field drives automatic log
-detection. This is the intended extension point for new errors and environments.
+```text
+Diagnostic knowledge base → Diagnostic engine → CLI / REST API / Web UI
+```
 
-## Tests
+The core separates knowledge indexing, fuzzy search, parsing, analysis, Docker inspection, and report generation from its interfaces.
+
+## Testing
 
 ```bash
 pytest -q
 ```
 
-## Layout
+Log analysis and knowledge-base operations work without a running Docker daemon.
 
-```
-docker-doctor/
-  app.py            REST API (FastAPI)
-  cli.py            command line interface (Typer + Rich)
-  doctor/           core engine
-    database.py     load and index the knowledge base
-    search.py       fuzzy search (RapidFuzz)
-    analyzer.py     log analysis with confidence
-    parser.py       log normalization helpers
-    docker.py       Docker SDK wrapper
-    inspector.py    container state diagnosis
-    daemon.py       daemon and version checks
-    filesystem.py   disk space checks
-    report.py       aggregated report
-    utils.py        shared types
-  data/             JSON knowledge base
-  web/              single-file web interface
-  tests/            pytest suite
-```
+## Technologies
+
+**Python · FastAPI · REST API · Docker SDK · Typer · Rich · RapidFuzz · pytest · JSON**
+
+## Typical use cases
+
+Internal DevOps tools, automated log analysis, diagnostic APIs, Docker monitoring, support tooling, and operational automation.
+
+## About
+
+This portfolio project demonstrates my approach to Python automation, backend APIs, Docker diagnostics, and internal developer tooling.
